@@ -1,7 +1,7 @@
 // Change the revision whenever the app files change.
 const prefix='landpulse:'+self.registration.scope+':';
-const name=prefix+'2';
-const files=['./index.html','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const name=prefix+'3';
+const files=['./index.html','./app.js','./precision.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const url=path=>new URL(path,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(name).then(cache=>cache.addAll(files.map(path=>new Request(url(path),{cache:'reload'}))))

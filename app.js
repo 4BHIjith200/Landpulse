@@ -181,6 +181,7 @@
         $('avgBtn').textContent = 'Avg Pin';
         $('avgBadge').textContent = '';
       }
+      const capture = createPrecision({state, $, startWatch, refresh, addPoint, limit, toENU, toast});
       function onFix(pos) {
         if (!Number.isFinite(pos.timestamp) || pos.timestamp <= state.lastFixAt ||
             Date.now()-pos.timestamp > 10000 || !Number.isFinite(pos.coords.latitude) ||
@@ -219,6 +220,7 @@
         setFixUI(state.watchId != null ? 'Live' : 'Locked', poor ? 'bg-amber-400' : 'bg-emerald-400', state.watchId != null);
         $('statusSub').textContent = poor ? `Weak fix (> ${maxAcc}m threshold)` : 'Location within limit';
 
+        capture.fix(state.liveFix,pos.timestamp);
         if (state.averaging && pos.timestamp >= avgStart && !(poor && $('skipPoorCb').checked)) {
           state.avgSamples.push({ ...state.liveFix });
           const target = Math.max(2, Math.min(25, parseInt($('avgNInput').value, 10) || 5));
@@ -238,6 +240,7 @@
       }
 
       function stopWatch() {
+        capture.cancel();
         ++session;
         if (state.watchId != null) navigator.geolocation.clearWatch(state.watchId);
         state.watchId = state.liveFix = state.lastFixAt = null;
@@ -309,6 +312,7 @@
       }
       $('watchBtn').onclick = () => state.watchId == null ? startWatch() : stopWatch();
       $('dropBtn').onclick = () => {
+        if (capture.active()) return toast('Finish Precision Pin first.');
         if (state.averaging) return toast('Finish or cancel averaging first.');
         if (!fresh()) {
           if (state.watchId == null) { if (!startWatch()) return; }
@@ -319,6 +323,7 @@
         addPoint({...state.liveFix, label:'Pin '+(state.points.length+1)});
       };
       $('avgBtn').onclick = () => {
+        if (capture.active()) return toast('Finish Precision Pin first.');
         if (state.averaging) { cancelAvg(); return toast('Averaging cancelled.'); }
         if (!startWatch()) return;
         avgStart = Date.now();
@@ -501,6 +506,7 @@
 
       $('sampleBtn').onclick = () => {
         if (state.points.length && !confirm('Replace all saved corners?')) return;
+        capture.cancel();
         cancelAvg();
         const baseLat = state.liveFix ? state.liveFix.lat : 9.9312;
         const baseLng = state.liveFix ? state.liveFix.lng : 76.2673;
@@ -520,6 +526,7 @@
 
       $('clearBtn').onclick = () => {
         if (state.points.length && !confirm('Replace all saved corners?')) return;
+        capture.cancel();
         cancelAvg();
         state.points = [];
         state.baseId = null;
@@ -612,6 +619,7 @@
               });
             }
             if (!imported.length) return toast('No valid coordinates found.', 'error');
+            capture.cancel(); cancelAvg();
             state.points = imported;
             state.baseId = imported[0].id;
             save();
@@ -631,6 +639,7 @@
       };
 
       function render(fit = false) {
+        capture.sync();
         const base = getBase();
         const active = state.points.filter((p) => p.active);
         const rows = base ? active.map((p) => ({ ...p, ...toENU(p.lat, p.lng, base) })) : [];

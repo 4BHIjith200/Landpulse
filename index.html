@@ -62,7 +62,18 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-</head>
+<style>
+#precision {padding:16px;font-size:13px;line-height:1.55;color:#cbd5e1}
+#precision h2 {font-size:16px;font-weight:700;color:#f8fafc}
+#precision select,#precision button {background:#172639;border:1px solid #334155;border-radius:12px;padding:10px;width:100%;margin:6px 0;font-weight:600}
+#precision button {background:#5eead4;color:#082f35}
+#precision button:disabled {opacity:.55}
+#precision input {accent-color:#5eead4}
+#precision progress {width:100%;height:7px;accent-color:#5eead4}
+#precision canvas {width:100%;max-width:360px;margin:8px auto;border-radius:12px;background:#071322}
+#precision output {display:block;color:#99f6e4;overflow-wrap:anywhere}
+#precision small {color:#a5b4c8;display:block;font-size:12px}
+</style></head>
 <body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-200">
 
   <!-- Sticky App Top Bar + Live Telemetry Strip -->
@@ -198,6 +209,21 @@
         </div>
       </div>
 
+      <section id="precision" class="glass-card rounded-3xl">
+        <h2>Precision Pin</h2>
+        <small>Hold over one corner for 5 seconds, then sample for 60 seconds. Movement restarts the capture.</small>
+        <select id="destination" aria-label="New point or repeat check"><option value="">Record a new corner</option></select>
+        <label><input type="checkbox" id="motion" checked> Check phone motion during capture</label>
+        <button id="capture" type="button">Start Precision Pin</button>
+        <output id="result" role="status">Ready · Uses Max Acc, capped at 5 m</output>
+        <small id="sensor">Motion access is optional. Without it, hold the phone still.</small>
+        <progress id="elapsed" max="60" value="0"></progress>
+        <div id="detail" hidden>
+          <canvas id="scatter" width="640" height="340" aria-label="GPS samples relative to their weighted center"></canvas>
+          <div id="metrics"></div>
+          <small>Green dots are retained fixes. Orange dots are outliers. Spread and drift describe consistency, not absolute accuracy.</small>
+        </div>
+      </section>
       <p class="text-xs text-slate-400">Record corners in boundary order. The last edge closes automatically. Phone measurements are approximate. The rough error estimate is not a guaranteed bound.</p>
       <div class="glass-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -383,6 +409,7 @@
     </nav>
   </div>
 
+  <script src="./precision.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
